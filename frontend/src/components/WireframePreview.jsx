@@ -1,4 +1,13 @@
-import { Lock, ShieldCheck, Terminal as TerminalIcon, Sparkles } from "lucide-react";
+import {
+  ExternalLink,
+  Globe,
+  Image as ImageIcon,
+  Lock,
+  ShieldCheck,
+  Terminal as TerminalIcon,
+  Sparkles,
+} from "lucide-react";
+import { useEffect, useState } from "react";
 
 function renderSectionBlock(section, index) {
   const type = (section.section_type || "cards").toLowerCase();
@@ -145,7 +154,10 @@ function renderSectionBlock(section, index) {
 }
 
 export function WireframePreview({ report }) {
+  const [cardImageFailed, setCardImageFailed] = useState(false);
   const sections = report?.wireframe || [];
+  const preview = report?.preview;
+  useEffect(() => setCardImageFailed(false), [preview?.card]);
   const isTerminalApp = report?.app_kind === "api_or_cli";
   const sidebarSection = sections.find(
     (s) => (s.section_type || "").toLowerCase() === "sidebar"
@@ -165,6 +177,75 @@ export function WireframePreview({ report }) {
 
   return (
     <div className="space-y-4">
+      {preview && (
+        <section className="grid gap-4 rounded-2xl border border-slate-800 bg-slate-900/70 p-4 sm:grid-cols-2 sm:p-5">
+          <div className="flex flex-col justify-center">
+            <div className="flex items-center gap-2 text-sm font-semibold text-white">
+              <Globe className="h-4 w-4 text-sky-300" />
+              Try the real project
+            </div>
+            <p className="mt-1 text-xs leading-relaxed text-slate-400">
+              These links open the project outside GitXRay. Repository code is never run inside this page.
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {preview.homepage && (
+                <a
+                  href={preview.homepage}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-3 py-2 text-xs font-semibold text-slate-950 hover:bg-sky-400"
+                >
+                  Open project website
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )}
+              <a
+                href={preview.stackblitz}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400/50"
+              >
+                Try in StackBlitz
+                <ExternalLink className="h-3.5 w-3.5" />
+              </a>
+              {report.repo_url && (
+                <a
+                  href={report.repo_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-sky-400/50"
+                >
+                  View on GitHub
+                  <ExternalLink className="h-3.5 w-3.5" />
+                </a>
+              )}
+            </div>
+          </div>
+          {preview.card && !cardImageFailed ? (
+            <a
+              href={report.repo_url || preview.card}
+              target="_blank"
+              rel="noreferrer"
+              className="group relative min-h-36 overflow-hidden rounded-xl border border-slate-800 bg-slate-950"
+            >
+              <img
+                src={preview.card}
+                alt={`${report.project_name} GitHub preview card`}
+                onError={() => setCardImageFailed(true)}
+                className="h-full min-h-36 w-full object-cover transition group-hover:scale-[1.02]"
+              />
+              <span className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-md bg-slate-950/85 px-2 py-1 text-[11px] text-slate-200">
+                <ImageIcon className="h-3 w-3 text-sky-300" />
+                GitHub social preview
+              </span>
+            </a>
+          ) : (
+            <div className="flex min-h-36 items-center justify-center rounded-xl border border-dashed border-slate-800 bg-slate-950/60 text-xs text-slate-500">
+              Preview image unavailable
+            </div>
+          )}
+        </section>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/60 px-4 py-3 text-xs text-slate-300">
         <div className="flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-emerald-400" />

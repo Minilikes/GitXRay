@@ -28,7 +28,7 @@ function buildLocalFallbackAnswer(report, question) {
   return `Based on ${report.project_name}'s story: ${report.problem_solved} (Tip: Start the FastAPI backend with GEMINI_API_KEY set for live AI Q&A!)`;
 }
 
-export function TourGuideChat({ report, apiBaseUrl }) {
+export function TourGuideChat({ report, apiBaseUrl, selectedFilePath }) {
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -61,6 +61,8 @@ export function TourGuideChat({ report, apiBaseUrl }) {
           guide_context: report.guide_context,
           question: trimmed,
           history: nextHistory.slice(-6),
+          repo_url: report.repo_url,
+          file_path: selectedFilePath || null,
         }),
       });
 
@@ -100,7 +102,7 @@ export function TourGuideChat({ report, apiBaseUrl }) {
           <div>
             <div className="text-sm font-semibold text-white">AI Tour Guide</div>
             <div className="text-[11px] text-slate-400">
-              Powered by Gemini Flash-Lite
+              Powered by configurable Gemini
             </div>
           </div>
         </div>

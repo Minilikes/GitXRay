@@ -3,6 +3,7 @@ import {
   AlertCircle,
   BookOpen,
   GitBranch,
+  FolderTree,
   Layout,
   Loader2,
   Network,
@@ -13,6 +14,7 @@ import {
 import { AnimatedBlueprint } from "./components/AnimatedBlueprint.jsx";
 import { SummaryCard } from "./components/SummaryCard.jsx";
 import { TourGuideChat } from "./components/TourGuideChat.jsx";
+import { RepoFileTree } from "./components/RepoFileTree.jsx";
 import { WireframePreview } from "./components/WireframePreview.jsx";
 import { DEMO_REPOS } from "./data/demoReports.js";
 
@@ -21,6 +23,7 @@ const STORAGE_KEY = "gitxray:last_session_v1";
 
 const TABS = [
   { id: "summary", label: "Plain-English Summary", icon: BookOpen },
+  { id: "files", label: "Repository Files", icon: FolderTree },
   { id: "blueprint", label: "Animated Blueprint", icon: Network },
   { id: "preview", label: "App Preview Mockup", icon: Layout },
 ];
@@ -30,6 +33,7 @@ export default function App() {
   const [activeDemoId, setActiveDemoId] = useState(DEMO_REPOS[0].id);
   const [report, setReport] = useState(DEMO_REPOS[0].report);
   const [activeTab, setActiveTab] = useState("summary");
+  const [selectedFilePath, setSelectedFilePath] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -65,6 +69,7 @@ export default function App() {
     setActiveDemoId(demo.id);
     setRepoUrl(demo.repoUrl);
     setReport(demo.report);
+    setSelectedFilePath("");
     persistSession(demo.repoUrl, demo.report, demo.id);
   }
 
@@ -85,6 +90,7 @@ export default function App() {
     setLoading(true);
     setError("");
     setActiveDemoId(null);
+    setSelectedFilePath("");
 
     try {
       const resp = await fetch(`${API_BASE_URL}/api/analyze`, {
@@ -247,12 +253,23 @@ export default function App() {
               />
             )}
             {activeTab === "blueprint" && <AnimatedBlueprint report={report} />}
+            {activeTab === "files" && (
+              <RepoFileTree
+                report={report}
+                apiBaseUrl={API_BASE_URL}
+                onSelectFile={setSelectedFilePath}
+              />
+            )}
             {activeTab === "preview" && <WireframePreview report={report} />}
           </div>
 
           {/* Docked AI Tour Guide */}
           <div className="xl:col-span-4 xl:sticky xl:top-6">
-            <TourGuideChat report={report} apiBaseUrl={API_BASE_URL} />
+            <TourGuideChat
+              report={report}
+              apiBaseUrl={API_BASE_URL}
+              selectedFilePath={selectedFilePath}
+            />
           </div>
         </div>
       </main>

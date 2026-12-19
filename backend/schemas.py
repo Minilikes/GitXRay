@@ -2,6 +2,17 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 
+class RepoFile(BaseModel):
+    path: str
+    type: Literal["blob", "tree"]
+
+
+class RepoPreview(BaseModel):
+    homepage: str | None = None
+    stackblitz: str
+    card: str
+
+
 class BlueprintNode(BaseModel):
     id: str = Field(description="Unique node identifier, e.g. 'browser', 'api', 'db'")
     title: str = Field(description="Short human-friendly title, e.g. 'User Browser'")
@@ -30,7 +41,7 @@ class WireframeSection(BaseModel):
     )
 
 
-class GitXRayReport(BaseModel):
+class GitXRayStory(BaseModel):
     project_name: str
     one_liner: str
     problem_solved: str
@@ -48,6 +59,14 @@ class GitXRayReport(BaseModel):
     )
 
 
+class GitXRayReport(GitXRayStory):
+    repo_url: str | None = None
+    file_tree: list[RepoFile] = Field(default_factory=list)
+    tree_truncated: bool = False
+    languages: dict[str, int] = Field(default_factory=dict)
+    preview: RepoPreview | None = None
+
+
 class AnalyzeRequest(BaseModel):
     url: str = Field(..., min_length=1, description="Public GitHub repository URL")
 
@@ -61,6 +80,18 @@ class ChatRequest(BaseModel):
     guide_context: str = Field(..., min_length=1)
     question: str = Field(..., min_length=1)
     history: list[ChatMessage] = Field(default_factory=list)
+    repo_url: str | None = None
+    file_path: str | None = None
+
+
+class ExplainFileRequest(BaseModel):
+    repo_url: str = Field(..., min_length=1)
+    path: str = Field(..., min_length=1)
+
+
+class ExplainFileResponse(BaseModel):
+    path: str
+    explanation: str
 
 
 class ChatResponse(BaseModel):

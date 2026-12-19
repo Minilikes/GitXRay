@@ -1,4 +1,4 @@
-import { Lightbulb, Sparkles, Terminal, Globe, Smartphone, Package, ArrowRight } from "lucide-react";
+import { ArrowRight, Code2, Globe, Lightbulb, Package, Smartphone, Sparkles, Terminal } from "lucide-react";
 
 const APP_KIND_META = {
   web_app: { label: "Web Application", icon: Globe, badgeClass: "bg-sky-500/15 text-sky-300 border-sky-400/30" },
@@ -10,6 +10,14 @@ const APP_KIND_META = {
 export function SummaryCard({ report, onOpenBlueprint }) {
   const kind = APP_KIND_META[report.app_kind] || APP_KIND_META.web_app;
   const KindIcon = kind.icon;
+  const allLanguages = Object.entries(report.languages || {}).sort(
+    (a, b) => b[1] - a[1]
+  );
+  const languages = allLanguages.slice(0, 6);
+  const totalLanguageBytes = allLanguages.reduce(
+    (sum, [, bytes]) => sum + bytes,
+    0
+  );
 
   return (
     <div className="space-y-6">
@@ -38,6 +46,36 @@ export function SummaryCard({ report, onOpenBlueprint }) {
           </p>
         </div>
       </div>
+
+      {languages.length > 0 && (
+        <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
+          <div className="mb-4 flex items-center gap-2 text-sm font-semibold text-white">
+            <Code2 className="h-4 w-4 text-sky-300" />
+            Languages in this repository
+          </div>
+          <div className="space-y-3">
+            {languages.map(([language, bytes]) => {
+              const share = totalLanguageBytes
+                ? (bytes / totalLanguageBytes) * 100
+                : 0;
+              return (
+                <div key={language}>
+                  <div className="mb-1 flex justify-between text-xs">
+                    <span className="text-slate-200">{language}</span>
+                    <span className="text-slate-400">{share.toFixed(1)}%</span>
+                  </div>
+                  <div className="h-1.5 overflow-hidden rounded-full bg-slate-800">
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-sky-500 to-indigo-400"
+                      style={{ width: `${share}%` }}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Problem Solved + How It Works Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
